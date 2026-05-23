@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mitchell — Student Report 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #030d10;
+      --fg: #d1f7f3;
+      --card: #0d1c20;
+      --border: #1d3238;
+      --primary: #00f5ff;
+      --accent: #00ff9d;
+      --muted: #2a4048;
+      --muted-fg: #5a8c96;
+      --font-heading: 'Inter Tight', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+    :root.light {
+      --bg: #f0f7f8;
+      --fg: #0d1c20;
+      --card: #ffffff;
+      --border: #c8dde2;
+      --primary: #0097a7;
+      --accent: #00875a;
+      --muted: #e0edf0;
+      --muted-fg: #5a8c96;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      transition: background 0.4s, color 0.4s;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: rgba(0,245,255,0.3); border-radius: 3px; }
+    :root.light ::-webkit-scrollbar-thumb { background: rgba(0,151,167,0.4); }
+
+    h1,h2,h3,h4,h5,h6 { font-family: var(--font-heading); }
+    svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+    @keyframes scanLine { 0%{top:-2px} 100%{top:100%} }
+    @keyframes glowPulse {
+      0%,100%{box-shadow:0 0 20px rgba(0,245,255,0.1)}
+      50%{box-shadow:0 0 40px rgba(0,245,255,0.28)}
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeInLeft { from{opacity:0;transform:translateX(-80px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes fadeInScale { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+    .topbar {
+      position: fixed; top:0; left:0; right:0; z-index:50;
+      height: 44px;
+      background: rgba(3,13,16,0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1rem;
+      font-family: var(--font-body);
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted-fg);
+      transition: background 0.4s, border-color 0.4s;
+    }
+    :root.light .topbar { background: rgba(240,247,248,0.96); }
+    .topbar-mid { display: none; }
+    @media(min-width:640px){ .topbar-mid { display: block; } }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    .visitor-badge {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(0,245,255,0.07);
+      border: 1px solid rgba(0,245,255,0.18);
+      border-radius: 999px; padding: 3px 10px;
+      font-size: 10px; color: var(--primary);
+    }
+    :root.light .visitor-badge { background: rgba(0,151,167,0.07); border-color: rgba(0,151,167,0.28); }
+    .visitor-dot { width:6px; height:6px; border-radius:50%; background:var(--primary); animation:pulse 2s infinite; }
+
+    .theme-toggle {
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card); color: var(--muted-fg);
+      cursor: pointer; font-family: var(--font-body);
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 0.04em; text-transform: none;
+      transition: all 0.3s; white-space: nowrap;
+    }
+    .theme-toggle:hover { border-color: rgba(0,245,255,0.5); color: var(--fg); }
+
+    .side-border-l, .side-border-r {
+      position: fixed; top:44px; bottom:0; width:1px; z-index:40;
+      background: linear-gradient(to bottom, rgba(0,245,255,0.3), rgba(0,245,255,0.1), transparent);
+      pointer-events: none;
+    }
+    .side-border-l { left:0; } .side-border-r { right:0; }
+    :root.light .side-border-l, :root.light .side-border-r {
+      background: linear-gradient(to bottom, rgba(0,151,167,0.2), rgba(0,151,167,0.05), transparent);
+    }
+
+    .content { padding-top: 44px; }
+
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+      padding: 5rem 1.5rem 4rem; gap: 2rem;
+    }
+    @media(min-width:768px){ .hero { flex-direction: row; padding: 2rem 3rem; } }
+    .hero-bg {
+      position: absolute; inset: 0; opacity: 0.05;
+      background-image: radial-gradient(circle, var(--primary) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .hero-left {
+      flex: 1; display: flex; flex-direction: column; align-items: flex-start;
+      animation: fadeInLeft 1s ease-out;
+    }
+    .hero-label { font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:var(--muted-fg); margin-bottom:1rem; }
+    .hero-name {
+      font-family: var(--font-heading); font-weight: 900;
+      font-size: clamp(52px, 13vw, 110px);
+      line-height: 0.85; letter-spacing: -0.04em;
+      -webkit-text-stroke: 2px var(--primary);
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-divider { display: flex; align-items: center; gap: 12px; margin-top: 1.5rem; }
+    .hero-divider-line { width:48px; height:1px; background:var(--primary); }
+    .hero-sub { font-size:14px; color:var(--muted-fg); }
+    .hero-sub2 { margin-top:.5rem; font-size:11px; color:var(--muted-fg); opacity:.6; letter-spacing:.1em; }
+    .hero-right {
+      flex: 1; display: flex; justify-content: center; align-items: center;
+      max-width: 380px; width: 100%;
+    }
+    .profile-frame {
+      position: relative;
+      border: 1px solid rgba(0,245,255,0.22); border-radius: 10px; overflow: hidden;
+      animation: glowPulse 3s ease-in-out infinite, fadeInScale 1s 0.3s ease-out forwards;
+      opacity: 0;
+    }
+    :root.light .profile-frame { border-color: rgba(0,151,167,0.3); }
+    .profile-frame img { width: clamp(200px, 48vw, 320px); height: auto; display: block; }
+    .scan-line-container { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+    .scan-line {
+      position:absolute; left:0; right:0; height:2px;
+      background: linear-gradient(to right, transparent, rgba(0,245,255,0.6), transparent);
+      animation: scanLine 3s linear infinite;
+    }
+    .corner { position:absolute; width:16px; height:16px; }
+    .corner-tl { top:8px;left:8px; border-top:2px solid rgba(0,245,255,0.5); border-left:2px solid rgba(0,245,255,0.5); }
+    .corner-tr { top:8px;right:8px; border-top:2px solid rgba(0,245,255,0.5); border-right:2px solid rgba(0,245,255,0.5); }
+    .corner-bl { bottom:8px;left:8px; border-bottom:2px solid rgba(0,245,255,0.5); border-left:2px solid rgba(0,245,255,0.5); }
+    .corner-br { bottom:8px;right:8px; border-bottom:2px solid rgba(0,245,255,0.5); border-right:2px solid rgba(0,245,255,0.5); }
+    .scroll-hint {
+      position: absolute; bottom:2rem; left:50%; transform:translateX(-50%);
+      display: flex; flex-direction:column; align-items:center; gap:8px;
+      animation: fadeIn 1s 1.5s ease-out forwards; opacity:0;
+    }
+    .scroll-hint span { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted-fg); }
+    .bounce-anim { animation: bounce 1.5s ease-in-out infinite; }
+
+    section { padding: 4rem 1.5rem; }
+    @media(min-width:768px){ section { padding: 4rem 3rem; } }
+    .section-header { display:flex; align-items:center; gap:1rem; margin-bottom:2.5rem; flex-wrap:wrap; }
+    .dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .dot-primary { background:var(--primary); }
+    .dot-accent { background:var(--accent); }
+    .section-title { font-family:var(--font-heading); font-size:clamp(1.2rem,3vw,1.875rem); font-weight:700; letter-spacing:-0.03em; }
+    .section-divider { flex:1; height:1px; background:var(--border); min-width:20px; }
+
+    .bio-grid { display:grid; grid-template-columns:1fr; gap:1rem; }
+    @media(min-width:768px){ .bio-grid { grid-template-columns:repeat(3,1fr); } }
+    .bento-cell {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:10px; padding:1.5rem;
+      position:relative; overflow:hidden;
+      transition:border-color 0.4s, transform 0.3s, box-shadow 0.3s;
+      animation:fadeInUp 0.6s ease-out forwards; opacity:0;
+      will-change: transform;
+    }
+    .bento-cell:hover {
+      border-color:rgba(0,245,255,0.45);
+      transform:translateY(-6px) scale(1.025);
+      box-shadow:0 20px 48px rgba(0,245,255,0.12), 0 8px 20px rgba(0,0,0,0.3);
+      z-index: 2;
+    }
+    :root.light .bento-cell:hover {
+      border-color:rgba(0,151,167,0.5);
+      box-shadow:0 20px 48px rgba(0,151,167,0.14), 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .bento-cell.col-2 { grid-column:span 1; }
+    @media(min-width:768px){ .bento-cell.col-2 { grid-column:span 2; } }
+    .bento-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.2; }
+    .bento-content { position:relative; z-index:1; }
+    .cell-icon-row { display:flex; align-items:center; gap:8px; margin-bottom:.75rem; }
+    .cell-icon { width:32px; height:32px; border-radius:6px; background:rgba(0,245,255,0.1); display:flex; align-items:center; justify-content:center; }
+    :root.light .cell-icon { background:rgba(0,151,167,0.12); }
+    .cell-label { font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted-fg); }
+    .cell-title { font-family:var(--font-heading); font-size:1.1rem; font-weight:600; margin-top:4px; }
+    .bio-fields { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1rem; }
+    .bio-field p:first-child { font-size:11px; color:var(--muted-fg); }
+    .bio-field p:last-child { font-size:14px; font-weight:500; margin-top:2px; }
+    .primary-color { color:var(--primary); }
+    .skill-bar-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; font-size:13px; }
+    .skill-bars { display:flex; gap:3px; }
+    .skill-bar { width:6px; height:16px; border-radius:2px; background:var(--primary); }
+    .skill-bar.off { opacity:.2; }
+    .cell-accent-title { font-family:var(--font-heading); font-size:1.75rem; font-weight:700; color:var(--accent); }
+
+    .desc-layout { display:flex; flex-direction:column; gap:1.5rem; align-items:stretch; }
+    @media(min-width:768px){ .desc-layout { flex-direction:row; align-items:flex-start; gap:2rem; } }
+    .desc-img-col {
+      flex-shrink:0; border-radius:10px; overflow:hidden;
+      border:1px solid var(--border); width:100%;
+    }
+    @media(min-width:768px){ .desc-img-col { width:240px; } }
+    @media(min-width:1024px){ .desc-img-col { width:280px; } }
+    .desc-img-col img { width:100%; height:100%; object-fit:cover; display:block; min-height:220px; }
+    .desc-card {
+      flex:1; background:var(--card); border:1px solid var(--border);
+      border-radius:10px; padding:1.75rem;
+      animation:fadeInUp 0.7s ease-out forwards; opacity:0;
+    }
+    .desc-card p { line-height:1.8; font-size:.975rem; color:var(--fg); opacity:.9; }
+    .desc-card p + p { margin-top:1rem; }
+    .desc-footer { display:flex; align-items:center; gap:10px; margin-top:1.5rem; font-size:12px; color:var(--muted-fg); }
+    .desc-dot { width:4px; height:4px; border-radius:50%; background:var(--primary); flex-shrink:0; }
+
+    .grades-avg { text-align:right; }
+    .avg-label { font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted-fg); }
+    .avg-val { font-family:var(--font-heading); font-size:1.5rem; font-weight:700; color:var(--primary); }
+    .table-wrap {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:10px; overflow:hidden; overflow-x:auto;
+      animation:fadeInUp 0.7s ease-out forwards; opacity:0;
+    }
+    table { width:100%; border-collapse:collapse; min-width:380px; }
+    thead tr { border-bottom:1px solid var(--border); }
+    th { padding:12px 16px; text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted-fg); font-weight:600; }
+    th.center, td.center { text-align:center; }
+    td { padding:12px 16px; font-size:14px; border-bottom:1px solid var(--border); transition:background 0.2s, transform 0.25s, box-shadow 0.25s; }
+    tbody tr:last-child td { border-bottom:none; }
+    tbody tr { transition: transform 0.25s, box-shadow 0.25s; }
+    tbody tr:hover { transform:scale(1.012) translateY(-2px); position:relative; z-index:1; }
+    tbody tr:hover td {
+      background:var(--muted);
+      box-shadow:0 6px 24px rgba(0,245,255,0.08);
+    }
+    :root.light tbody tr:hover td { box-shadow:0 6px 24px rgba(0,151,167,0.1); }
+    .td-mono { font-family:monospace; color:var(--muted-fg); }
+    .td-score-accent { font-family:var(--font-heading); font-size:1.1rem; font-weight:700; color:var(--accent); }
+    .td-score-primary { font-family:var(--font-heading); font-size:1.1rem; font-weight:700; color:var(--primary); }
+    .td-score-normal { font-family:var(--font-heading); font-size:1.1rem; font-weight:700; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:4px; border:1px solid; font-size:11px; font-weight:600; }
+    .badge-accent { border-color:var(--accent); color:var(--accent); }
+    .badge-primary { border-color:var(--primary); color:var(--primary); }
+
+    .projects-grid { display:grid; grid-template-columns:1fr; gap:1rem; }
+    @media(min-width:600px){ .projects-grid { grid-template-columns:repeat(2,1fr); } }
+    @media(min-width:1024px){ .projects-grid { grid-template-columns:repeat(3,1fr); } }
+
+    .project-card {
+      background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.5rem;
+      cursor:pointer; position:relative; overflow:hidden;
+      transition:border-color 0.4s, transform 0.25s, box-shadow 0.4s;
+      animation:fadeInUp 0.6s ease-out forwards; opacity:0;
+      user-select:none; -webkit-tap-highlight-color:transparent;
+      text-decoration: none; display: block; color: inherit;
+    }
+    .project-card:hover {
+      border-color:rgba(0,245,255,0.5);
+      transform:translateY(-4px);
+      box-shadow:0 16px 40px rgba(0,245,255,0.1);
+    }
+    :root.light .project-card:hover { border-color:rgba(0,151,167,0.5); box-shadow:0 16px 40px rgba(0,151,167,0.12); }
+    .project-card:active { transform:translateY(-1px); }
+    .proj-hover-glow { position:absolute; inset:0; background:linear-gradient(135deg,rgba(0,245,255,0.05),transparent); opacity:0; transition:opacity 0.4s; }
+    :root.light .proj-hover-glow { background:linear-gradient(135deg,rgba(0,151,167,0.05),transparent); }
+    .project-card:hover .proj-hover-glow { opacity:1; }
+    .proj-inner { position:relative; z-index:1; }
+    .proj-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:1rem; }
+    .proj-icon {
+      width:40px; height:40px; border-radius:8px; background:rgba(0,245,255,0.1);
+      display:flex; align-items:center; justify-content:center; transition:background 0.3s;
+    }
+    :root.light .proj-icon { background:rgba(0,151,167,0.12); }
+    .project-card:hover .proj-icon { background:rgba(0,245,255,0.2); }
+    .proj-arrow { color:var(--muted-fg); transition:color 0.3s, transform 0.3s; }
+    .project-card:hover .proj-arrow { color:var(--primary); transform:translate(3px,-3px); }
+    .proj-tag { font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--primary); opacity:.8; font-weight:600; margin-bottom:5px; }
+    .proj-title { font-family:var(--font-heading); font-size:1.1rem; font-weight:600; margin-bottom:8px; transition:color 0.3s; }
+    .project-card:hover .proj-title { color:var(--primary); }
+    .proj-desc { font-size:13px; color:var(--muted-fg); line-height:1.6; }
+    .proj-footer { margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border); font-size:12px; color:var(--muted-fg); transition:color 0.3s; }
+    .project-card:hover .proj-footer { color:var(--primary); }
+
+    .guestbook-grid { display:grid; grid-template-columns:1fr; gap:1.5rem; }
+    @media(min-width:1024px){ .guestbook-grid { grid-template-columns:1fr 1fr; } }
+    .guest-log { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+    .terminal-bar { display:flex; align-items:center; gap:8px; padding:10px 16px; border-bottom:1px solid var(--border); background:var(--muted); }
+    .terminal-dots { display:flex; gap:6px; margin-left:auto; }
+    .terminal-dot { width:10px; height:10px; border-radius:50%; }
+    .guest-log-body { height:280px; overflow-y:auto; padding:1rem; font-family:monospace; font-size:12px; }
+    .log-muted { color:var(--muted-fg); opacity:.6; font-style:italic; }
+    .log-entry { border-left:2px solid rgba(0,245,255,0.3); padding:4px 0 4px 12px; margin-bottom:10px; transition:border-color 0.3s; }
+    :root.light .log-entry { border-left-color:rgba(0,151,167,0.3); }
+    .log-entry:hover { border-left-color:rgba(0,245,255,0.7); }
+    .log-entry-head { display:flex; align-items:center; gap:8px; margin-bottom:3px; flex-wrap:wrap; }
+    .log-idx { color:rgba(0,245,255,0.7); }
+    :root.light .log-idx { color:var(--primary); }
+    .log-name { color:var(--accent); font-weight:700; }
+    .log-time { margin-left:auto; font-size:10px; color:var(--muted-fg); opacity:.6; }
+    .log-msg { opacity:.85; line-height:1.5; padding-left:1.75rem; word-break:break-word; }
+    .guest-form-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.5rem; }
+    .form-label { font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted-fg); display:block; margin-bottom:6px; }
+    .form-input, .form-textarea {
+      width:100%; background:var(--muted); border:1px solid var(--border); border-radius:6px;
+      padding:10px 14px; font-size:14px; color:var(--fg); font-family:var(--font-body);
+      outline:none; transition:border-color 0.3s, box-shadow 0.3s;
+    }
+    .form-input:focus, .form-textarea:focus { border-color:rgba(0,245,255,0.5); box-shadow:0 0 0 3px rgba(0,245,255,0.08); }
+    :root.light .form-input:focus, :root.light .form-textarea:focus { border-color:rgba(0,151,167,0.5); box-shadow:0 0 0 3px rgba(0,151,167,0.1); }
+    .form-textarea { resize:none; }
+    .form-input::placeholder, .form-textarea::placeholder { color:var(--muted-fg); opacity:.5; }
+    .char-count { font-size:11px; color:var(--muted-fg); opacity:.5; text-align:right; margin-top:4px; }
+    .btn-submit {
+      width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+      padding:11px; border-radius:6px; border:none; cursor:pointer;
+      background:var(--primary); color:var(--bg);
+      font-family:var(--font-body); font-size:14px; font-weight:600;
+      transition:opacity 0.2s, background 0.3s, color 0.3s;
+    }
+    .btn-submit:hover:not(:disabled) { opacity:.88; }
+    .btn-submit:disabled { opacity:.4; cursor:not-allowed; }
+    .form-group { margin-bottom:1rem; }
+    .section-entries { font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted-fg); }
+
+    footer { padding:2.5rem 1.5rem; border-top:1px solid var(--border); margin-top:3rem; }
+    @media(min-width:768px){ footer { padding:2.5rem 3rem; } }
+    .footer-inner { display:flex; flex-direction:column; align-items:center; gap:1rem; font-size:12px; color:var(--muted-fg); text-align:center; }
+    @media(min-width:768px){ .footer-inner { flex-direction:row; justify-content:space-between; text-align:left; } }
+    .footer-status { display:flex; align-items:center; gap:8px; }
+    .pulse-dot { width:6px; height:6px; border-radius:50%; background:var(--primary); animation:pulse 2s infinite; }
+
+    .back-to-top {
+      position:fixed; bottom:1.5rem; right:1.5rem; z-index:50;
+      width:42px; height:42px; display:flex; align-items:center; justify-content:center;
+      border-radius:50%; background:var(--card);
+      border:1px solid var(--border); color:var(--muted-fg); cursor:pointer;
+      transition:color 0.3s, border-color 0.3s, box-shadow 0.3s;
+      box-shadow:0 4px 20px rgba(0,0,0,0.3);
+      animation:fadeInScale 0.4s 2.5s ease-out forwards; opacity:0;
+    }
+    .back-to-top:hover { color:var(--primary); border-color:rgba(0,245,255,0.5); box-shadow:0 4px 24px rgba(0,245,255,0.18); }
+    :root.light .back-to-top:hover { border-color:rgba(0,151,167,0.5); box-shadow:0 4px 24px rgba(0,151,167,0.18); }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <span>Kelas <span style="color:var(--primary)">XIA4</span></span>
+    <span class="topbar-mid">Informatika (TIK) — Semester Genap</span>
+    <div class="topbar-right">
+      <div class="visitor-badge">
+        <div class="visitor-dot"></div>
+        <span id="visitor-count">—</span>
+        <span>visitors</span>
+      </div>
+      <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()">
+        <span id="theme-icon">☀️</span>
+        <span id="theme-label">Glacier White</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="side-border-l"></div>
+  <div class="side-border-r"></div>
+
+  <div class="content">
+
+    <section class="hero" id="top">
+      <div class="hero-bg"></div>
+      <div class="hero-left">
+        <p class="hero-label">Student Report — 2026</p>
+        <h1 class="hero-name">MITCHELL</h1>
+        <div class="hero-divider">
+          <div class="hero-divider-line"></div>
+          <p class="hero-sub">Mikael Mitchell Susanto</p>
+        </div>
+        <p class="hero-sub2">XIA4 · Kolese Kanisius · Informatika</p>
+      </div>
+      <div class="hero-right">
+        <div class="profile-frame">
+          <img src="FotoMain1.jpeg" alt="Mikael Mitchell Susanto" />
+          <div class="scan-line-container"><div class="scan-line"></div></div>
+          <div class="corner corner-tl"></div>
+          <div class="corner corner-tr"></div>
+          <div class="corner corner-bl"></div>
+          <div class="corner corner-br"></div>
+        </div>
+      </div>
+      <div class="scroll-hint">
+        <span>Scroll</span>
+        <div class="bounce-anim">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="biodata">
+      <div class="section-header">
+        <div class="dot dot-primary"></div>
+        <h2 class="section-title">Biological Devotee</h2>
+        <div class="section-divider"></div>
+      </div>
+      <div class="bio-grid">
+        <div class="bento-cell col-2" style="animation-delay:.05s">
+          <div class="bento-content">
+            <div class="cell-icon-row">
+              <div class="cell-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              </div>
+              <div>
+                <p class="cell-label">Identitas</p>
+                <h3 class="cell-title">Mikael Mitchell Susanto</h3>
+              </div>
+            </div>
+            <div class="bio-fields">
+              <div class="bio-field"><p>Nama Panggilan</p><p>Mitchell</p></div>
+              <div class="bio-field"><p>Kelas</p><p>XIA4 (Kelas 11)</p></div>
+              <div class="bio-field"><p>Sekolah</p><p>SMA Kolese Kanisius</p></div>
+              <div class="bio-field"><p>Umur</p><p>16 Tahun</p></div>
+              <div class="bio-field"><p>Warna Favorit</p><p class="primary-color">Cyan</p></div>
+              <div class="bio-field"><p>Makanan Favorit</p><p>Telur &amp; Steak</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="bento-cell" style="animation-delay:.15s">
+          <img src="https://media.base44.com/images/public/6a05675357327a98ed2afedf/aed23c0e5_generated_c8939c19.png" alt="" class="bento-img" />
+          <div class="bento-content">
+            <div class="cell-icon-row">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              <p class="cell-label">Cita-Cita</p>
+            </div>
+            <p class="cell-accent-title">Dokter</p>
+            <p style="font-size:13px;color:var(--muted-fg);margin-top:8px;line-height:1.6">Bercita-cita menjadi dokter untuk membantu dan menyembuhkan orang lain.</p>
+          </div>
+        </div>
+        <div class="bento-cell" style="animation-delay:.25s">
+          <img src="https://media.base44.com/images/public/6a05675357327a98ed2afedf/e88b779b8_generated_e4b94d0a.png" alt="" class="bento-img" />
+          <div class="bento-content">
+            <div class="cell-icon-row">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <p class="cell-label">Aktivitas Fisik</p>
+            </div>
+            <div class="skill-bar-row"><span>Sepak Bola</span><div class="skill-bars"><div class="skill-bar"></div><div class="skill-bar"></div><div class="skill-bar"></div><div class="skill-bar"></div><div class="skill-bar"></div></div></div>
+            <div class="skill-bar-row"><span>Basket</span><div class="skill-bars"><div class="skill-bar"></div><div class="skill-bar"></div><div class="skill-bar"></div><div class="skill-bar"></div><div class="skill-bar off"></div></div></div>
+            <div class="skill-bar-row"><span>Lari</span><div class="skill-bars"><div class="skill-bar"></div><div class="skill-bar"></div><div class="skill-bar"></div><div class="skill-bar"></div><div class="skill-bar off"></div></div></div>
+          </div>
+        </div>
+        <div class="bento-cell" style="animation-delay:.35s">
+          <img src="https://media.base44.com/images/public/6a05675357327a98ed2afedf/379e4e54a_generated_fafd1dad.png" alt="" class="bento-img" style="opacity:.3" />
+          <div class="bento-content">
+            <div class="cell-icon-row">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M6 12c0-2 1.5-4 4-4 4 0 8 4 8 4s-4 4-8 4c-2.5 0-4-2-4-4z"/><path d="M2 12c1-3 2-5 4-6"/><path d="M2 12c1 3 2 5 4 6"/></svg>
+              <p class="cell-label">Akuaristik</p>
+            </div>
+            <p style="font-size:13px;line-height:1.6">Memelihara ikan hias dan ikan predator. Salah satu hobi favorit yang melatih kesabaran dan ketelitian.</p>
+          </div>
+        </div>
+        <div class="bento-cell" style="animation-delay:.45s">
+          <img src="https://media.base44.com/images/public/6a05675357327a98ed2afedf/f4ea84003_generated_110f337d.png" alt="" class="bento-img" />
+          <div class="bento-content">
+            <div class="cell-icon-row">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <p class="cell-label">Reptil</p>
+            </div>
+            <p style="font-size:13px;line-height:1.6">Selain ikan, juga memelihara berbagai jenis reptil. Menikmati proses merawat dan mengamati perilaku mereka.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="deskripsi">
+      <div class="section-header">
+        <div class="dot dot-accent"></div>
+        <h2 class="section-title">Profil Singkat</h2>
+        <div class="section-divider"></div>
+      </div>
+      <div class="desc-layout">
+        <div class="desc-img-col">
+          <img src="FotoMain2.jpeg" alt="Mikael Mitchell Susanto" />
+        </div>
+        <div class="desc-card">
+          <p>Saya Mitchell, seorang siswa kelas XI di SMA Kolese Kanisius Jakarta. Saya merupakan seseorang yang cukup aktif, energetik, dan adaptif — senang mencoba hal baru dan mudah menyesuaikan diri pada berbagai situasi. Minat saya cukup beragam: mulai dari bermain sepak bola, basket, dan lari, hingga memelihara ikan hias, ikan predator, dan reptil.</p>
+          <p>Dalam belajar TIK, saya merasa sangat senang karena banyak hal baru yang dapat saya pelajari, terutama dalam pemrograman web. Tujuan saya mempelajari pemrograman web adalah untuk menambah wawasan dan pengetahuan di bidang teknologi yang semakin penting di era digital ini.</p>
+          <div class="desc-footer">
+            <div class="desc-dot"></div>
+            <span>Ditulis oleh Mikael Mitchell Susanto — XIA4</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="nilai">
+      <div class="section-header">
+        <div class="dot dot-primary"></div>
+        <h2 class="section-title">Academic Achievements</h2>
+        <div class="section-divider"></div>
+        <div class="grades-avg">
+          <p class="avg-label">Rata-rata</p>
+          <p class="avg-val">97</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:60px">No</th>
+              <th>Nama Materi</th>
+              <th class="center" style="width:88px">Nilai</th>
+              <th class="center" style="width:78px">Grade</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="td-mono">01</td><td>Project 1 — Homepage HTML</td><td class="center td-score-primary">100</td><td class="center"><span class="badge badge-primary">A+</span></td></tr>
+            <tr><td class="td-mono">02</td><td>Project 2 — Card Game (Tugas 18 Feb)</td><td class="center td-score-primary">100</td><td class="center"><span class="badge badge-primary">A+</span></td></tr>
+            <tr><td class="td-mono">03</td><td>Project 3 — Mouse Online Store</td><td class="center td-score-accent">100</td><td class="center"><span class="badge badge-accent">A+</span></td></tr>
+            <tr><td class="td-mono">04</td><td>Ulangan Harian 1</td><td class="center td-score-normal">85</td><td class="center"><span class="badge badge-primary">B+</span></td></tr>
+            <tr><td class="td-mono">05</td><td>Ulangan Harian 2 — Learning Report</td><td class="center td-score-accent">100</td><td class="center"><span class="badge badge-accent">A+</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="section-header">
+        <div class="dot dot-accent"></div>
+        <h2 class="section-title">Project Gallery</h2>
+        <div class="section-divider"></div>
+      </div>
+      <div class="projects-grid">
+        <a class="project-card" href="project1.html" style="animation-delay:.05s">
+          <div class="proj-hover-glow"></div>
+          <div class="proj-inner">
+            <div class="proj-top">
+              <div class="proj-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </div>
+              <svg class="proj-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </div>
+            <p class="proj-tag">HTML/CSS</p>
+            <h3 class="proj-title">Homepage HTML</h3>
+            <p class="proj-desc">Website biodata sederhana menggunakan HTML dan CSS dasar. Proyek pertama dalam mempelajari struktur web.</p>
+            <div class="proj-footer">Klik untuk lihat detail →</div>
+          </div>
+        </a>
+        <a class="project-card" href="project2.html" style="animation-delay:.15s">
+          <div class="proj-hover-glow"></div>
+          <div class="proj-inner">
+            <div class="proj-top">
+              <div class="proj-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              </div>
+              <svg class="proj-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </div>
+            <p class="proj-tag">JavaScript</p>
+            <h3 class="proj-title">Card Game</h3>
+            <p class="proj-desc">Permainan kartu interaktif menggunakan JavaScript. Tugas 18 Februari yang mengasah logika pemrograman.</p>
+            <div class="proj-footer">Klik untuk lihat detail →</div>
+          </div>
+        </a>
+        <a class="project-card" href="project3.html" style="animation-delay:.25s">
+          <div class="proj-hover-glow"></div>
+          <div class="proj-inner">
+            <div class="proj-top">
+              <div class="proj-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              </div>
+              <svg class="proj-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </div>
+            <p class="proj-tag">Full Stack</p>
+            <h3 class="proj-title">Mouse Online Store</h3>
+            <p class="proj-desc">Website toko online mouse gaming dengan fitur katalog produk dan desain responsive.</p>
+            <div class="proj-footer">Klik untuk lihat detail →</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section id="guestbook">
+      <div class="section-header">
+        <div class="dot dot-primary"></div>
+        <h2 class="section-title">Guest Log</h2>
+        <div class="section-divider"></div>
+        <span class="section-entries" id="entries-count">0 entries</span>
+      </div>
+      <div class="guestbook-grid">
+        <div class="guest-log">
+          <div class="terminal-bar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span style="font-size:10px;color:var(--muted-fg);font-family:monospace;letter-spacing:.1em;text-transform:uppercase">data_log.txt — Live Feed</span>
+            <div class="terminal-dots">
+              <div class="terminal-dot" style="background:rgba(239,68,68,.5)"></div>
+              <div class="terminal-dot" style="background:rgba(234,179,8,.5)"></div>
+              <div class="terminal-dot" style="background:rgba(0,255,157,.5)"></div>
+            </div>
+          </div>
+          <div class="guest-log-body" id="guest-log-body">
+            <p class="log-muted">// Memuat pesan...</p>
+          </div>
+        </div>
+        <div class="guest-form-card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:1.5rem">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <h3 style="font-family:var(--font-heading);font-size:1rem;font-weight:600">Tinggalkan Kesan</h3>
+          </div>
+          <form id="guest-form" onsubmit="submitGuest(event)">
+            <div class="form-group">
+              <label class="form-label">Nama</label>
+              <input id="guest-name" type="text" class="form-input" placeholder="Nama kamu..." maxlength="50" autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pesan / Kesan</label>
+              <textarea id="guest-message" class="form-textarea" rows="4" placeholder="Tinggalkan pesan atau kesanmu..." maxlength="200" oninput="updateCharCount(this)"></textarea>
+              <p class="char-count"><span id="char-count">0</span>/200</p>
+            </div>
+            <button type="submit" class="btn-submit" id="submit-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              Kirim Pesan
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-status">
+          <div class="pulse-dot"></div>
+          <span>Mikael Mitchell Susanto — XIA4</span>
+        </div>
+        <span>Informatika (TIK) · SMA Kolese Kanisius · 2026</span>
+        <span>Ulangan Harian — Website Report Siswa</span>
+      </div>
+    </footer>
+  </div>
+
+  <button class="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Kembali ke atas" aria-label="Kembali ke atas">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script>
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ---- THEME TOGGLE ----
+    var isDark = true;
+    function applyTheme(dark) {
+      isDark = dark;
+      if (dark) {
+        document.documentElement.classList.remove('light');
+        document.getElementById('theme-icon').textContent = '☀️';
+        document.getElementById('theme-label').textContent = 'Glacier White';
+      } else {
+        document.documentElement.classList.add('light');
+        document.getElementById('theme-icon').textContent = '🌙';
+        document.getElementById('theme-label').textContent = 'Deep Obsidian';
+      }
+      localStorage.setItem('mitchell-theme', dark ? 'dark' : 'light');
+    }
+    function toggleTheme() { applyTheme(!isDark); }
+    (function() {
+      var saved = localStorage.getItem('mitchell-theme');
+      applyTheme(saved !== 'light');
+    })();
+
+    // ---- VISITOR COUNTER ----
+    (function() {
+      var key = 'mitchell_visit_count';
+      var count = parseInt(localStorage.getItem(key) || '0', 10);
+      if (!sessionStorage.getItem('mitchell_visited')) {
+        count++;
+        localStorage.setItem(key, String(count));
+        sessionStorage.setItem('mitchell_visited', '1');
+      }
+      document.getElementById('visitor-count').textContent = count.toLocaleString('id-ID');
+    })();
+
+    // ---- GUEST BOOK ----
+    var GUEST_KEY = 'mitchell_guest_messages';
+    function loadMessages() { try { return JSON.parse(localStorage.getItem(GUEST_KEY) || '[]'); } catch(e) { return []; } }
+    function saveMessages(msgs) { localStorage.setItem(GUEST_KEY, JSON.stringify(msgs)); }
+    function formatTime(iso) {
+      try { var d = new Date(iso); return d.toLocaleString('id-ID', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+      catch(e) { return ''; }
+    }
+    function updateCharCount(el) { var cc = document.getElementById('char-count'); if (cc) cc.textContent = el.value.length; }
+    function renderMessages() {
+      var msgs = loadMessages();
+      var body = document.getElementById('guest-log-body');
+      var countEl = document.getElementById('entries-count');
+      if (countEl) countEl.textContent = msgs.length + ' entries';
+      if (!body) return;
+      if (msgs.length === 0) { body.innerHTML = '<p class="log-muted">// Belum ada pesan. Jadilah yang pertama!</p>'; return; }
+      var html = '<p class="log-muted">// GUEST_LOG initialized — ' + msgs.length + ' record(s) found</p>';
+      var reversed = msgs.slice().reverse();
+      for (var i = 0; i < reversed.length; i++) {
+        var msg = reversed[i];
+        html += '<div class="log-entry"><div class="log-entry-head"><span class="log-idx">[' + String(i+1).padStart(3,'0') + ']</span><span class="log-name">' + esc(msg.name) + '</span><span class="log-time">' + formatTime(msg.ts) + '</span></div><p class="log-msg">&gt; ' + esc(msg.message) + '</p></div>';
+      }
+      body.innerHTML = html;
+      body.scrollTop = body.scrollHeight;
+    }
+    function submitGuest(e) {
+      e.preventDefault();
+      var nameEl = document.getElementById('guest-name');
+      var msgEl = document.getElementById('guest-message');
+      var btn = document.getElementById('submit-btn');
+      var name = nameEl.value.trim(); var msg = msgEl.value.trim();
+      if (!name || !msg) return;
+      var msgs = loadMessages();
+      msgs.push({ name: name, message: msg, ts: new Date().toISOString() });
+      saveMessages(msgs);
+      nameEl.value = ''; msgEl.value = '';
+      var cc = document.getElementById('char-count'); if (cc) cc.textContent = '0';
+      btn.innerHTML = '✓ Pesan terkirim!';
+      btn.style.background = 'var(--accent)'; btn.style.color = '#030d10';
+      setTimeout(function() {
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Kirim Pesan';
+        btn.style.background = 'var(--primary)'; btn.style.color = 'var(--bg)';
+      }, 2500);
+      renderMessages();
+    }
+    renderMessages();
+  </script>
+</body>
+</html>

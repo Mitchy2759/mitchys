@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 1 — Homepage HTML · Mitchell</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #030d10; --fg: #d1f7f3; --card: #0d1c20; --border: #1d3238;
+      --primary: #00f5ff; --accent: #00ff9d; --muted: #2a4048; --muted-fg: #5a8c96;
+      --font-heading: 'Inter Tight', sans-serif; --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+    :root.light { --bg: #f0f7f8; --fg: #0d1c20; --card: #ffffff; --border: #c8dde2; --primary: #0097a7; --accent: #00875a; --muted: #e0edf0; --muted-fg: #5a8c96; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--fg); font-family: var(--font-body); min-height: 100vh; transition: background .4s, color .4s; }
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: rgba(0,245,255,.3); border-radius: 3px; }
+    h1,h2,h3,h4,h5,h6 { font-family: var(--font-heading); }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeInLeft { from{opacity:0;transform:translateX(-40px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    /* TOPBAR */
+    .topbar {
+      position: fixed; top:0; left:0; right:0; z-index:50; height:44px;
+      background: rgba(3,13,16,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 1.5rem;
+      font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-fg);
+      transition: background .4s;
+    }
+    :root.light .topbar { background: rgba(240,247,248,.96); }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      display: flex; align-items: center; gap: 6px; color: var(--muted-fg); text-decoration: none;
+      font-size: 11px; letter-spacing: .08em; padding: 4px 10px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card); transition: all .3s;
+    }
+    .back-btn:hover { border-color: rgba(0,245,255,.5); color: var(--primary); }
+    .theme-toggle {
+      display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted-fg);
+      cursor: pointer; font-family: var(--font-body); font-size: 11px; font-weight: 500;
+      letter-spacing: .04em; text-transform: none; transition: all .3s;
+    }
+    .theme-toggle:hover { border-color: rgba(0,245,255,.5); color: var(--fg); }
+
+    /* MAIN */
+    .page { padding: 5rem 1.5rem 4rem; max-width: 960px; margin: 0 auto; }
+    @media(min-width:768px){ .page { padding: 5rem 3rem 4rem; } }
+
+    /* HERO */
+    .proj-hero { animation: fadeInLeft .8s ease-out; margin-bottom: 3rem; }
+    .proj-tag { font-size: 10px; text-transform: uppercase; letter-spacing: .25em; color: var(--primary); font-weight: 600; margin-bottom: .6rem; }
+    .proj-title { font-family: var(--font-heading); font-size: clamp(2.5rem,8vw,5rem); font-weight: 900; letter-spacing: -.04em; line-height: .9; -webkit-text-stroke: 2px var(--primary); -webkit-text-fill-color: transparent; }
+    .proj-meta { display: flex; align-items: center; gap: 12px; margin-top: 1.25rem; flex-wrap: wrap; }
+    .meta-chip { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-fg); background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; }
+    .score-badge { font-family: var(--font-heading); font-size: 1.5rem; font-weight: 700; color: var(--primary); background: rgba(0,245,255,.06); border: 1px solid rgba(0,245,255,.2); border-radius: 8px; padding: 6px 16px; margin-top: 1rem; display: inline-flex; align-items: center; gap: 10px; }
+    :root.light .score-badge { background: rgba(0,151,167,.07); border-color: rgba(0,151,167,.25); }
+    .score-grade { font-size: .85rem; color: var(--muted-fg); margin-left: 4px; }
+
+    /* PREVIEW */
+    .preview-wrap {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      margin-bottom: 2rem; animation: fadeInUp .7s .1s ease-out forwards; opacity: 0;
+    }
+    .preview-bar { background: var(--muted); padding: 10px 16px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+    .win-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .url-bar { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 4px 12px; font-size: 11px; font-family: monospace; color: var(--muted-fg); margin: 0 8px; }
+    .preview-frame { padding: 2rem; }
+    /* ── Rendered HTML Preview ── */
+    .mock-biodata { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .mock-title { text-align: center; font-weight: 700; letter-spacing: 2px; margin-bottom: 1rem; color: var(--fg); font-size: 1.1rem; }
+    .mock-boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media(max-width:600px){ .mock-boxes { grid-template-columns: 1fr; } }
+    .mock-box { border: 2px solid var(--border); border-radius: 6px; padding: 1rem; background: rgba(0,245,255,.03); min-height: 120px; font-size: 12px; line-height: 1.6; color: var(--muted-fg); }
+    :root.light .mock-box { background: #f8fcfd; }
+    .mock-btns { display: flex; justify-content: center; gap: 12px; margin-top: 1rem; }
+    .mock-btn { padding: 6px 18px; border-radius: 8px; border: 1px solid var(--primary); color: var(--primary); font-size: 12px; background: transparent; cursor: default; font-weight: 600; }
+
+    /* CONTENT GRID */
+    .content-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 2rem; }
+    @media(min-width:640px){ .content-grid { grid-template-columns: 1fr 1fr; } }
+    .info-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; animation: fadeInUp .7s ease-out forwards; opacity: 0; }
+    .card-label { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted-fg); margin-bottom: .75rem; }
+    .tech-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 12px; padding: 4px 11px; border-radius: 999px; background: rgba(0,245,255,.08); border: 1px solid rgba(0,245,255,.2); color: var(--primary); }
+    :root.light .chip { background: rgba(0,151,167,.08); border-color: rgba(0,151,167,.25); }
+    .learn-list { list-style: none; padding: 0; }
+    .learn-list li { font-size: 13px; padding: 7px 0 7px 18px; border-bottom: 1px solid var(--border); opacity: .85; position: relative; line-height: 1.6; }
+    .learn-list li::before { content: "→"; position: absolute; left: 0; color: var(--accent); }
+    .learn-list li:last-child { border-bottom: none; }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--border); padding: 2rem 1.5rem; margin-top: 2rem; text-align: center; font-size: 12px; color: var(--muted-fg); }
+    .pulse-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); animation: pulse 2s infinite; margin-right: 6px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="back-btn">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        Kembali
+      </a>
+      <span style="color:var(--primary)">Project 1</span>
+      <span>Homepage HTML</span>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()">
+      <span id="theme-icon">☀️</span>
+      <span id="theme-label">Glacier White</span>
+    </button>
+  </header>
+
+  <div class="page">
+    <div class="proj-hero">
+      <p class="proj-tag">Project 01 · HTML / CSS · Semester Genap 2025</p>
+      <h1 class="proj-title">HOME<br>PAGE</h1>
+      <div class="proj-meta">
+        <span class="meta-chip">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Project 1
+        </span>
+        <span class="meta-chip">XIA4 · Kolese Kanisius</span>
+        <span class="meta-chip">Mikael Mitchell Susanto</span>
+      </div>
+      <div class="score-badge">
+        100
+        <span style="font-size:1.1rem;font-weight:700">A+</span>
+        <span class="score-grade">Nilai TIK</span>
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <div class="preview-bar">
+        <div class="win-dot" style="background:rgba(239,68,68,.6)"></div>
+        <div class="win-dot" style="background:rgba(234,179,8,.6)"></div>
+        <div class="win-dot" style="background:rgba(0,255,157,.6)"></div>
+        <div class="url-bar">BIODATA | MITCHELL — index.html</div>
+      </div>
+      <div class="preview-frame">
+        <div class="mock-biodata">
+          <p class="mock-title">BIODATA | MITCHELL</p>
+          <div class="mock-boxes">
+            <div class="mock-box">Saya Mitchell, saya merupakan seorang siswa yang bersekolah di Kolese Kanisius Jakarta. Saat ini, saya berumur 16 tahun dan tengah menjalani jenjang pendidikan kelas 11 yakni kelas 2 SMA.</div>
+            <div class="mock-box">Saya merupakan seseorang yang cukup aktif dan energetik. Saya senang mencoba hal baru dan seringkali tidak takut menghadapi situasi-situasi yang berbeda-beda.</div>
+            <div class="mock-box">Hobi saya ada dua. Hobi yang pertama adalah berolahraga. Salah satu olahraga yang sering saya lakukan adalah bermain sepak bola dan basket.</div>
+          </div>
+          <div class="mock-btns">
+            <div class="mock-btn">Like</div>
+            <div class="mock-btn">Post</div>
+            <div class="mock-btn">Back</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="info-card" style="animation-delay:.1s">
+        <p class="card-label">Deskripsi Project</p>
+        <p style="font-size:.9rem;line-height:1.75;opacity:.85">Website biodata sederhana sebagai proyek pertama dalam mempelajari pemrograman web. Mencakup pembuatan halaman profil pribadi menggunakan HTML murni dan styling dengan CSS, serta komponen interaktif dengan JavaScript dasar menggunakan Bootstrap.</p>
+      </div>
+      <div class="info-card" style="animation-delay:.2s">
+        <p class="card-label">Teknologi yang Digunakan</p>
+        <div class="tech-chips">
+          <span class="chip">HTML5</span>
+          <span class="chip">CSS3</span>
+          <span class="chip">Bootstrap 5</span>
+          <span class="chip">JavaScript</span>
+          <span class="chip">Flexbox</span>
+        </div>
+      </div>
+      <div class="info-card" style="animation-delay:.3s; grid-column: 1 / -1;">
+        <p class="card-label">Yang Dipelajari</p>
+        <ul class="learn-list">
+          <li>Memahami struktur dasar dokumen HTML dan tag semantik (header, section, footer)</li>
+          <li>Styling elemen dengan CSS, properti box model, dan border-radius</li>
+          <li>Penggunaan Bootstrap 5 untuk layout responsif dengan grid system</li>
+          <li>Membuat tombol interaktif dengan event handler JavaScript sederhana</li>
+          <li>Transisi CSS untuk animasi hover pada tombol</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="pulse-dot"></span>
+    Mikael Mitchell Susanto · XIA4 · SMA Kolese Kanisius · 2025
+  </footer>
+
+  <script>
+    var isDark = true;
+    function applyTheme(dark) {
+      isDark = dark;
+      document.documentElement.classList.toggle('light', !dark);
+      document.getElementById('theme-icon').textContent = dark ? '☀️' : '🌙';
+      document.getElementById('theme-label').textContent = dark ? 'Glacier White' : 'Deep Obsidian';
+      localStorage.setItem('mitchell-theme', dark ? 'dark' : 'light');
+    }
+    function toggleTheme() { applyTheme(!isDark); }
+    (function(){ var s = localStorage.getItem('mitchell-theme'); applyTheme(s !== 'light'); })();
+  </script>
+</body>
+</html>

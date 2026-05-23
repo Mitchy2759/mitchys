@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 3 — Mouse Online Store · Mitchell</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #030d10; --fg: #d1f7f3; --card: #0d1c20; --border: #1d3238;
+      --primary: #00f5ff; --accent: #00ff9d; --muted: #2a4048; --muted-fg: #5a8c96;
+      --font-heading: 'Inter Tight', sans-serif; --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+    :root.light { --bg: #f0f7f8; --fg: #0d1c20; --card: #ffffff; --border: #c8dde2; --primary: #0097a7; --accent: #00875a; --muted: #e0edf0; --muted-fg: #5a8c96; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--fg); font-family: var(--font-body); min-height: 100vh; transition: background .4s, color .4s; }
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: rgba(0,245,255,.3); border-radius: 3px; }
+    h1,h2,h3,h4,h5,h6 { font-family: var(--font-heading); }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeInLeft { from{opacity:0;transform:translateX(-40px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    @keyframes glowPulse { 0%,100%{box-shadow:0 0 20px rgba(0,245,255,.1)} 50%{box-shadow:0 0 40px rgba(0,245,255,.28)} }
+
+    .topbar {
+      position: fixed; top:0; left:0; right:0; z-index:50; height:44px;
+      background: rgba(3,13,16,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 1.5rem;
+      font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-fg); transition: background .4s;
+    }
+    :root.light .topbar { background: rgba(240,247,248,.96); }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn { display: flex; align-items: center; gap: 6px; color: var(--muted-fg); text-decoration: none; font-size: 11px; letter-spacing: .08em; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); transition: all .3s; }
+    .back-btn:hover { border-color: rgba(0,245,255,.5); color: var(--primary); }
+    .theme-toggle { display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted-fg); cursor: pointer; font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: none; transition: all .3s; }
+    .theme-toggle:hover { border-color: rgba(0,245,255,.5); color: var(--fg); }
+
+    .page { padding: 5rem 1.5rem 4rem; max-width: 960px; margin: 0 auto; }
+    @media(min-width:768px){ .page { padding: 5rem 3rem 4rem; } }
+
+    .proj-hero { animation: fadeInLeft .8s ease-out; margin-bottom: 3rem; }
+    .proj-tag { font-size: 10px; text-transform: uppercase; letter-spacing: .25em; color: var(--accent); font-weight: 600; margin-bottom: .6rem; }
+    .proj-title { font-family: var(--font-heading); font-size: clamp(2rem,7vw,4.5rem); font-weight: 900; letter-spacing: -.04em; line-height: .9; -webkit-text-stroke: 2px var(--accent); -webkit-text-fill-color: transparent; }
+    .proj-meta { display: flex; align-items: center; gap: 12px; margin-top: 1.25rem; flex-wrap: wrap; }
+    .meta-chip { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-fg); background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; }
+    .score-badge { font-family: var(--font-heading); font-size: 1.5rem; font-weight: 700; color: var(--accent); background: rgba(0,255,157,.06); border: 1px solid rgba(0,255,157,.2); border-radius: 8px; padding: 6px 16px; margin-top: 1rem; display: inline-flex; align-items: center; gap: 10px; }
+    .score-grade { font-size: .85rem; color: var(--muted-fg); margin-left: 4px; }
+
+    /* STORE PREVIEW */
+    .preview-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 2rem; animation: fadeInUp .7s .1s ease-out forwards; opacity: 0; }
+    .preview-bar { background: var(--muted); padding: 10px 16px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+    .win-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .url-bar { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 4px 12px; font-size: 11px; font-family: monospace; color: var(--muted-fg); margin: 0 8px; }
+    .preview-frame { padding: 1.5rem; }
+
+    /* Mock Navbar */
+    .mock-nav { display: flex; align-items: center; justify-content: space-between; background: #C5C6D0; padding: 8px 16px; border-radius: 6px; margin-bottom: 1rem; font-size: 12px; }
+    .mock-brand { font-weight: 700; color: #030d10; letter-spacing: .05em; }
+    .mock-nav-links { display: flex; gap: 14px; color: #333; font-size: 11px; }
+    .mock-nav-links span { cursor: default; }
+    .mock-nav-links span.active { font-weight: 700; }
+
+    /* Mock Product Cards */
+    .mock-products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media(max-width:520px){ .mock-products { grid-template-columns: 1fr; } }
+    .mock-product {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+      cursor: pointer; transition: border-color .3s, transform .3s, box-shadow .3s;
+    }
+    .mock-product:hover { border-color: rgba(0,245,255,.5); transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,245,255,.1); }
+    :root.light .mock-product { background: #f8fcfd; }
+    .mock-product-img { width: 100%; height: 100px; object-fit: contain; padding: 8px; background: #fff; }
+    .mock-product-body { padding: 10px; }
+    .mock-product-brand { font-size: 9px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted-fg); margin-bottom: 2px; }
+    .mock-product-name { font-family: var(--font-heading); font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+    .mock-product-price { font-size: 12px; color: #7FB77E; font-weight: 700; }
+    .mock-product-btn { display: block; width: 100%; margin-top: 8px; padding: 5px; border-radius: 4px; background: transparent; border: 1px solid var(--border); font-size: 10px; font-weight: 600; color: var(--muted-fg); cursor: default; text-align: center; transition: all .2s; }
+    .mock-product:hover .mock-product-btn { border-color: var(--primary); color: var(--primary); }
+
+    .content-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 2rem; }
+    @media(min-width:640px){ .content-grid { grid-template-columns: 1fr 1fr; } }
+    .info-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; animation: fadeInUp .7s ease-out forwards; opacity: 0; }
+    .card-label { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted-fg); margin-bottom: .75rem; }
+    .tech-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 12px; padding: 4px 11px; border-radius: 999px; background: rgba(0,245,255,.08); border: 1px solid rgba(0,245,255,.2); color: var(--primary); }
+    :root.light .chip { background: rgba(0,151,167,.08); border-color: rgba(0,151,167,.25); }
+    .learn-list { list-style: none; padding: 0; }
+    .learn-list li { font-size: 13px; padding: 7px 0 7px 18px; border-bottom: 1px solid var(--border); opacity: .85; position: relative; line-height: 1.6; }
+    .learn-list li::before { content: "→"; position: absolute; left: 0; color: var(--accent); }
+    .learn-list li:last-child { border-bottom: none; }
+
+    /* Page list */
+    .pages-list { display: flex; flex-direction: column; gap: 8px; }
+    .page-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--muted); border-radius: 6px; border: 1px solid var(--border); font-size: 13px; }
+    .page-name { font-weight: 600; }
+    .page-file { font-family: monospace; font-size: 11px; color: var(--primary); }
+
+    footer { border-top: 1px solid var(--border); padding: 2rem 1.5rem; margin-top: 2rem; text-align: center; font-size: 12px; color: var(--muted-fg); }
+    .pulse-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); animation: pulse 2s infinite; margin-right: 6px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="back-btn">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        Kembali
+      </a>
+      <span style="color:var(--accent)">Project 3</span>
+      <span>Mouse Online Store</span>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()">
+      <span id="theme-icon">☀️</span>
+      <span id="theme-label">Glacier White</span>
+    </button>
+  </header>
+
+  <div class="page">
+    <div class="proj-hero">
+      <p class="proj-tag">Project 03 · Full Stack · MMS.GECKO Store</p>
+      <h1 class="proj-title">MOUSE<br>ONLINE<br>STORE</h1>
+      <div class="proj-meta">
+        <span class="meta-chip">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          MMS.GECKO
+        </span>
+        <span class="meta-chip">XIA4 · Kolese Kanisius</span>
+        <span class="meta-chip">Mikael Mitchell Susanto</span>
+      </div>
+      <div class="score-badge">
+        100
+        <span style="font-size:1.1rem;font-weight:700">A+</span>
+        <span class="score-grade">Nilai TIK</span>
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <div class="preview-bar">
+        <div class="win-dot" style="background:rgba(239,68,68,.6)"></div>
+        <div class="win-dot" style="background:rgba(234,179,8,.6)"></div>
+        <div class="win-dot" style="background:rgba(0,255,157,.6)"></div>
+        <div class="url-bar">MMS.GECKO — Mouse Online Store</div>
+      </div>
+      <div class="preview-frame">
+        <div class="mock-nav">
+          <span class="mock-brand">MMS.GECKO</span>
+          <div class="mock-nav-links">
+            <span class="active">Home</span>
+            <span>Store ▾</span>
+          </div>
+        </div>
+        <div class="mock-products">
+          <div class="mock-product">
+            <img class="mock-product-img" src="https://resource.logitechg.com/c_fill,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/pro-x-superlight-2/new-gallery-assets-2025/pro-x-superlight-2-mice-top-angle-white-gallery-1.png" alt="G Pro Superlight" onerror="this.style.display='none'"/>
+            <div class="mock-product-body">
+              <p class="mock-product-brand">Logitech G</p>
+              <p class="mock-product-name">G Pro Superlight</p>
+              <p class="mock-product-price">$149.99</p>
+              <span class="mock-product-btn">Learn More →</span>
+            </div>
+          </div>
+          <div class="mock-product">
+            <img class="mock-product-img" src="https://i5.walmartimages.com/seo/Razer-DeathAdder-V3-Pro-Wireless-Esports-Gaming-Mouse-64g-5-Buttons-2-4GHz-Bluetooth-Black_69ac5e43-341c-499f-8742-66965667c504.8ce437491cef8bbe6558b25505fe6ac3.png" alt="Deathadder V3" onerror="this.style.display='none'"/>
+            <div class="mock-product-body">
+              <p class="mock-product-brand">Razer</p>
+              <p class="mock-product-name">DeathAdder V3</p>
+              <p class="mock-product-price">$219.99</p>
+              <span class="mock-product-btn">Learn More →</span>
+            </div>
+          </div>
+          <div class="mock-product">
+            <img class="mock-product-img" src="https://i5.walmartimages.com/seo/Razer-Basilisk-V3-X-Hyperspeed-Wireless-Gaming-Mouse-for-PC-RGB-Chroma-Black_2a62ff84-1a75-457b-90a8-ada7350f0b5c.96912fbd654cf590c61e2ac28f874c47.png?odnHeight=768&odnWidth=768&odnBg=FFFFFF" alt="Basilisk V3" onerror="this.style.display='none'"/>
+            <div class="mock-product-body">
+              <p class="mock-product-brand">Razer</p>
+              <p class="mock-product-name">Basilisk V3</p>
+              <p class="mock-product-price">$139.99</p>
+              <span class="mock-product-btn">Learn More →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="info-card" style="animation-delay:.1s">
+        <p class="card-label">Deskripsi Project</p>
+        <p style="font-size:.9rem;line-height:1.75;opacity:.85">Website toko online mouse gaming bertajuk <strong>MMS.GECKO</strong> — Mikael Mitchell Susanto's Grand Exquisite Clicker Kindling Outlet. Menampilkan katalog 3 produk mouse gaming premium dengan halaman detail, form checkout, dan halaman terima kasih.</p>
+      </div>
+      <div class="info-card" style="animation-delay:.2s">
+        <p class="card-label">Teknologi yang Digunakan</p>
+        <div class="tech-chips">
+          <span class="chip">HTML5</span>
+          <span class="chip">CSS3</span>
+          <span class="chip">Bootstrap 5</span>
+          <span class="chip">JavaScript</span>
+          <span class="chip">Google Fonts</span>
+          <span class="chip">Responsive Design</span>
+        </div>
+      </div>
+      <div class="info-card" style="animation-delay:.25s">
+        <p class="card-label">Halaman dalam Project</p>
+        <div class="pages-list">
+          <div class="page-item"><span class="page-name">Landing Page</span><span class="page-file">Title.html</span></div>
+          <div class="page-item"><span class="page-name">Home / Katalog</span><span class="page-file">Home.html</span></div>
+          <div class="page-item"><span class="page-name">G Pro Superlight</span><span class="page-file">Store.html</span></div>
+          <div class="page-item"><span class="page-name">DeathAdder V3</span><span class="page-file">Store2.html</span></div>
+          <div class="page-item"><span class="page-name">Basilisk V3</span><span class="page-file">Store3.html</span></div>
+          <div class="page-item"><span class="page-name">Form Checkout</span><span class="page-file">Form.html</span></div>
+          <div class="page-item"><span class="page-name">Thank You</span><span class="page-file">Thanks.html</span></div>
+        </div>
+      </div>
+      <div class="info-card" style="animation-delay:.3s">
+        <p class="card-label">Yang Dipelajari</p>
+        <ul class="learn-list">
+          <li>Membuat multi-page website dengan navbar Bootstrap responsif</li>
+          <li>Implementasi carousel Bootstrap untuk galeri produk</li>
+          <li>Desain layout produk dengan CSS card dan grid</li>
+          <li>Form HTML lengkap dengan validasi (input, radio, select, checkbox)</li>
+          <li>Custom fonts dengan Google Fonts (Orbitron, Ubuntu, Saira Stencil)</li>
+          <li>Animasi CSS fadeInUp dan styling responsif antar halaman</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="pulse-dot"></span>
+    Mikael Mitchell Susanto · XIA4 · SMA Kolese Kanisius · 2025
+  </footer>
+
+  <script>
+    var isDark = true;
+    function applyTheme(dark) {
+      isDark = dark;
+      document.documentElement.classList.toggle('light', !dark);
+      document.getElementById('theme-icon').textContent = dark ? '☀️' : '🌙';
+      document.getElementById('theme-label').textContent = dark ? 'Glacier White' : 'Deep Obsidian';
+      localStorage.setItem('mitchell-theme', dark ? 'dark' : 'light');
+    }
+    function toggleTheme() { applyTheme(!isDark); }
+    (function(){ var s = localStorage.getItem('mitchell-theme'); applyTheme(s !== 'light'); })();
+  </script>
+</body>
+</html>
